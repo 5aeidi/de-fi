@@ -2,6 +2,7 @@
   "version": 8,
   "name": "Dark-Mono",
   "glyphs": "/fonts/vt323/{fontstack}/{range}.pbf",
+  "projection": { "type": "globe" },
   "sources": {
     "osm": {
       "type": "vector",
