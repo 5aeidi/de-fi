@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Map, Marker, Popup, NavigationControl } from "react-map-gl/maplibre";
 import { useSwipeable } from "react-swipeable";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { MAP_STYLE, transformRequest, MAX_ZOOM, MIN_ZOOM } from "./mapStyle";
+import { MAP_STYLE, transformRequest, MAX_ZOOM, MIN_ZOOM, fitGlobeZoom } from "./mapStyle";
 import { getLocations } from "./api";
 import { activateTrack, currentLocId } from "./PlayerManager";
 
@@ -18,6 +18,17 @@ export default function MapPage() {
   locsRef.current = locations;
   
   const isMobile = window.matchMedia("(max-width:600px)").matches;
+
+  /* start with the whole globe fitted to the part of the screen below the fixed header */
+  const [initialView] = useState(() => {
+    const headerH = document.querySelector(".sor-header")?.offsetHeight ?? 0;
+    return {
+      latitude: 20,
+      longitude: 20,
+      zoom: fitGlobeZoom(window.innerWidth, window.innerHeight - headerH),
+      padding: { top: headerH, bottom: 0, left: 0, right: 0 },
+    };
+  });
 
   /* fetch locations */
   useEffect(() => {
@@ -62,9 +73,9 @@ export default function MapPage() {
         ref={mapRef}
         maxZoom={MAX_ZOOM}
         minZoom={MIN_ZOOM}
-        initialViewState={{ latitude: 0, longitude: 0, zoom: 1.5 }}
+        initialViewState={initialView}
         onClick={() => setSelectedLoc(null)} 
-        style={{ width: "100%", height: "100vh" }}
+        style={{ width: "100%", height: "100dvh" }}
         mapStyle={MAP_STYLE}
         transformRequest={transformRequest}
       >

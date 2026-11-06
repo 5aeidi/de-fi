@@ -17,4 +17,13 @@ export function transformRequest(url) {
 // Keep the map at country / region level: labels stop at states and big
 // cities (see toner.json), and nobody needs street-level precision to place a track.
 export const MAX_ZOOM = 6;
-export const MIN_ZOOM = 1;
+export const MIN_ZOOM = 0;
+
+// Zoom at which the whole globe fits a width x height box with a small margin.
+// With globe projection the sphere's circumference is 512 * 2^zoom px, so its
+// radius is 512 * 2^zoom / 2π.
+export function fitGlobeZoom(width, height, fill = 0.9) {
+  const radius = (fill * Math.min(width, height)) / 2;
+  const zoom = Math.log2((2 * Math.PI * radius) / 512);
+  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
+}
