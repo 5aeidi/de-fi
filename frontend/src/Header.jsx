@@ -47,8 +47,8 @@ export default function Header() {
       <nav className={`sor-nav ${open ? "open" : ""}`}>
         <Link to="/"        onClick={() => setOpen(false)}>Map</Link>
         <Link to="/blog"    onClick={() => setOpen(false)}>Blog</Link>
-        <Link to="/about">About</Link>
-        {adm && <Link to="/admin">Admin</Link>}    {/* only if logged in */}
+        <Link to="/about"   onClick={() => setOpen(false)}>About</Link>
+        {adm && <Link to="/admin" onClick={() => setOpen(false)}>Admin</Link>}    {/* only if logged in */}
         <button className="sor-newsletter" onClick={() => { setNl(true); setOpen(false); }}>Newsletter</button>
 
       </nav>

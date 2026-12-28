@@ -4,6 +4,7 @@
 //   every track has played), so the site keeps playing on its own.
 // - The player is either expanded (side pane / bottom sheet) or collapsed to a
 //   small bar; the ✕ collapses it and tapping the bar expands it again.
+// - On phones a new track starts in the small bar so the map stays visible.
 import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useSwipeable } from "react-swipeable";
 import { getLocations, getPosts, API_BASE_URL } from "./api";
@@ -12,6 +13,8 @@ import "./Player.css";
 
 export let activateTrack = () => {}; // overwritten by PlayerManager
 export let currentLocId = null;      // location of the playing track, for pages mounted later
+
+const isPhone = () => window.matchMedia("(max-width:600px), (max-height:500px)").matches;
 
 const normalise = (data) =>
   data.map((l) => {
@@ -122,7 +125,7 @@ export default function PlayerManager() {
       setLocations(fresh);
       found = fresh.flatMap((l) => l.tracks).find((t) => t.track_id === trackId);
     }
-    if (found) { load(found); start(found, { expand: true }); }
+    if (found) { load(found); start(found, isPhone() ? {} : { expand: true }); }
     else console.warn("Track not found:", trackId);
   };
 
@@ -185,9 +188,10 @@ export default function PlayerManager() {
 
   /* swipe right (desktop pane) or down (phone sheet, when scrolled to top) collapses */
   const paneRef = useRef(null);
+  const onSlider = ({ event }) => event.target?.type === "range"; // seeking is not a swipe
   const swipe = useSwipeable({
-    onSwipedRight: () => setExpanded(false),
-    onSwipedDown: () => { if (!paneRef.current || paneRef.current.scrollTop <= 0) setExpanded(false); },
+    onSwipedRight: (e) => { if (!isPhone() && !onSlider(e)) setExpanded(false); },
+    onSwipedDown: (e) => { if (!onSlider(e) && (!paneRef.current || paneRef.current.scrollTop <= 0)) setExpanded(false); },
     trackMouse: false,
   });
   const setPaneRef = (el) => { paneRef.current = el; swipe.ref(el); };
@@ -221,9 +225,9 @@ export default function PlayerManager() {
             </div>
           </div>
           <button type="button" className="player-bar-btn" onClick={toggle} aria-label={playing ? "Pause" : "Play"}>
-            {playing ? "❚❚" : "▶"}
+            {playing ? "❚❚" : "▶︎"}
           </button>
-          <button type="button" className="player-bar-btn" onClick={next} aria-label="Next track">▶▶</button>
+          <button type="button" className="player-bar-btn" onClick={next} aria-label="Next track">▶︎▶︎</button>
         </div>
       )}
 
@@ -243,8 +247,10 @@ export default function PlayerManager() {
           </div>
         </div>
 
-        <input type="range" min={0} max={duration || 0} value={time} onChange={(e) => seek(+e.target.value)} />
-        <small>{fmt(time)} / {fmt(duration)}</small>
+        <div className="player-seek">
+          <input type="range" aria-label="Seek" min={0} max={duration || 0} value={time} onChange={(e) => seek(+e.target.value)} />
+          <small>{fmt(time)} / {fmt(duration)}</small>
+        </div>
 
         <div className="player-controls">
           <button type="button" onClick={() => skip(-10)}>-10s</button>
@@ -253,13 +259,14 @@ export default function PlayerManager() {
           <button type="button" onClick={next} aria-label="Next track">Next</button>
         </div>
 
-        <StreamLinks links={track.links} />
-
-        {tags.length > 0 && (
-          <div className="track-tags">
-            {tags.map((t) => <span key={t}>#{t}</span>)}
-          </div>
-        )}
+        <div className="player-extra">
+          <StreamLinks links={track.links} />
+          {tags.length > 0 && (
+            <div className="track-tags">
+              {tags.map((t) => <span key={t}>#{t}</span>)}
+            </div>
+          )}
+        </div>
         {track.hover_info && <p className="player-note">{track.hover_info}</p>}
         {track.info && <p className="player-note">{track.info}</p>}
 

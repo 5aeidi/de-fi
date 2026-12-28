@@ -41,7 +41,7 @@ export default function BlogPostPage() {
                 cursor:"pointer", marginBottom:16,
                 }}
             >
-                ◀ Back
+                ◀︎ Back
             </button>
 
             {/* ---- title + date ---- */}
@@ -70,8 +70,8 @@ export default function BlogPostPage() {
                 cursor:"pointer", fontFamily:"inherit"
               }}
             >
-              {/* ▶ Play track&nbsp;{tid.slice(-4)} */}
-              ▶ Play
+              {/* ▶︎ Play track&nbsp;{tid.slice(-4)} */}
+              ▶︎ Play
 
             </button>
           ))}

@@ -92,10 +92,40 @@ input, select, option, textarea, button {
 }
 
 @media(max-width:600px){
-  .page{ margin-top:48px; }      /* mobile header height */
+  html, body{ margin:0; overscroll-behavior:none; -webkit-text-size-adjust:100%; }
+
+  /* clear the 44px header and the collapsed player bar */
+  .page{
+    margin-top:calc(44px + env(safe-area-inset-top));
+    margin-bottom:calc(64px + env(safe-area-inset-bottom));
+    overflow-wrap:anywhere;
+    font-size:13px;
+    line-height:1.6;
+  }
+  .page button, .nl-modal form button{ min-height:40px; }
+  .page img, .page video, .page iframe{ max-width:100%; }
+  .page img, .page video{ height:auto; }
+
+  /* iOS zooms the page when a focused field is smaller than 16px */
+  input:not([type=range]):not([type=checkbox]):not([type=radio]), select, textarea{ font-size:16px !important; }
+
+  /* popup: fits between the centred marker and the player bar, scrolls if long */
+  .sor-popup .popup-body{ width:min(240px, calc(100vw - 48px)) !important; max-height:calc(50dvh - 110px);
+    overflow-y:auto; box-sizing:border-box; font-size:10px; line-height:1.5; }
+  .sor-popup h3{ font-size:11px; padding-right:30px; }
+  .sor-popup .maplibregl-popup-close-button{ width:36px; height:36px; font-size:18px; z-index:1; }
+
+  /* bigger touch area around the 14px markers */
+  .map-dot{ position:relative; }
+  .map-dot::before{ content:""; position:absolute; inset:-11px; }
 
   /* smaller titles on phones */
   .page h1{ font-size:18px; }
   .page h2{ font-size:14px; }
   .page h3{ font-size:12px; }
+}
+
+/* phones in landscape: no stray margins around the full-screen map */
+@media (max-height:500px){
+  html, body{ margin:0; overscroll-behavior:none; -webkit-text-size-adjust:100%; }
 }

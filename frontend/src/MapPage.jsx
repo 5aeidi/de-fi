@@ -92,9 +92,12 @@ export default function MapPage() {
             onClick={(e) => {
               e.originalEvent.stopPropagation();
               setSelectedLoc(loc);
+              // phones: centre the place so its popup always fits on screen
+              if (isMobile) mapRef.current?.easeTo({ center: [+loc.longitude, +loc.latitude], duration: 500 });
             }}
           >
             <div
+              className="map-dot"
               style={{
                 width: 14,
                 height: 14,
@@ -118,7 +121,7 @@ export default function MapPage() {
           className="sor-popup"      /* <-- add this */
         >
           {/* inner layout now needs no border/font styling */}
-          <div style={{ width: 220 }}>
+          <div className="popup-body" style={{ width: 220 }}>
             <h3 style={{ margin: 0 }}>{selectedLoc.name}</h3>
 
             {selectedLoc.tracks.length ? (

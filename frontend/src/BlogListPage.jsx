@@ -35,14 +35,14 @@ export default function BlogListPage() {
           disabled={page === 0}
           onClick={() => setPage((p) => Math.max(0, p - 1))}
         >
-          ◀ Prev
+          ◀︎ Prev
         </button>
         <span style={{ margin: "0 12px" }}>Page {page + 1}</span>
         <button
           disabled={posts.length < PAGE}
           onClick={() => setPage((p) => p + 1)}
         >
-          Next ▶
+          Next ▶︎
         </button>
       </div>
     </div>
